@@ -1,0 +1,20 @@
+#!/bin/bash
+mkdir -p /srv/tier
+echo "<h1>${tier} server</h1><p>Hello from the ${tier} tier of mini-vpc</p>" > /srv/tier/index.html
+
+cat > /etc/systemd/system/tier.service <<'EOF'
+[Unit]
+Description=Tier test web server
+After=network.target
+
+[Service]
+WorkingDirectory=/srv/tier
+ExecStart=/usr/bin/python3 -m http.server 80
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now tier.service
